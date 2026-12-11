@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Label Rounding Decoder: what "0 g" on a nutrition panel can really mean</title>
+<meta name="description" content="Type the number printed on a US nutrition panel and see the range of real values FDA rounding allows, per serving and per container. Free, no sign-up.">
+<link rel="canonical" href="https://biomixa.github.io/label-rounding-decoder/">
+<style>
+body{font:17px/1.6 Georgia,serif;max-width:760px;margin:0 auto;padding:28px 18px;color:#20261f;background:#fff}
+h1,h2,label,th,button,output{font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+h1{font-size:1.8rem;line-height:1.2}h2{font-size:1.2rem;margin-top:2em}
+form{border:2px solid #20261f;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:22px 0}
+label{font-size:.85rem;font-weight:600}input,select{display:block;width:100%;box-sizing:border-box;font-size:1rem;padding:8px;margin-top:4px}
+output{grid-column:1/-1;border-top:8px solid #20261f;padding-top:12px;display:block}
+output b{font-size:1.3rem}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{text-align:left;border-bottom:1px solid #ccc;padding:7px 5px;vertical-align:top}
+.small{font-size:.85rem;color:#4a4f49}
+</style></head><body>
+<h1>Label rounding decoder</h1>
+<p>US nutrition panels are rounded by rule. A printed "0 g" can stand for almost half a gram, and "100 calories" for anything from 95 to just under 105. With a small serving and a large tub, those crumbs add up. Enter what the label says to see what the rounding could be hiding.</p>
+<form onsubmit="return false">
+<label>Line on the label<select id="n"></select></label>
+<label>Printed amount<input id="v" type="number" min="0" step="0.5" value="0"></label>
+<label>Servings in the container<input id="s" type="number" min="1" step="1" value="60"></label>
+<output id="o" aria-live="polite"></output></form>
+<h2>Why this matters more for powders</h2>
+<p>A frozen lasagna has four servings, so a rounding gap of half a gram is two grams in the whole box. A supplement powder may have 60 servings of 2 grams each. If sugars print as 0 g, the true figure can be anything below 0.5 g per serving, so the panel alone cannot rule out up to 30 grams in the tub. That would be a quarter of a 120 g jar.</p>
+<p>It doesn't mean the sugar is there. It means the panel can't answer the question. The ingredient list and a lab report can.</p>
+<h2>The rounding rules</h2>
+<table><thead><tr><th>Line</th><th>How it is printed</th></tr></thead><tbody>
+<tr><td>Calories</td><td>Under 5 may print 0. Up to 50, nearest 5. Above 50, nearest 10.</td></tr>
+<tr><td>Total, saturated and trans fat</td><td>Under 0.5 g prints 0. Below 5 g, nearest 0.5 g. From 5 g, nearest 1 g.</td></tr>
+<tr><td>Cholesterol</td><td>Under 2 mg may print 0. From 2 to 5 mg may print "less than 5 mg". Otherwise nearest 5 mg.</td></tr>
+<tr><td>Sodium</td><td>Under 5 mg prints 0. From 5 to 140 mg, nearest 5. Above 140 mg, nearest 10.</td></tr>
+<tr><td>Carbohydrate, fiber, sugars, protein</td><td>Under 0.5 g may print 0. Under 1 g may print "less than 1 g". Otherwise nearest 1 g.</td></tr>
+</tbody></table>
+<p class="small">Source: <a href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-A/section-101.9">21 CFR 101.9(c)</a>. Supplement Facts panels follow the same increments for these lines through <a href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-C/section-101.36">21 CFR 101.36</a>. Test results may also legally differ from the panel, so treat the range as the rounding part only.</p>
+<h2>Three ways to get a better answer</h2>
+<ol><li><b>Scale it up.</b> If the panel also lists "per 100 g", as many imports do, use that column. Rounding errors shrink as the amount grows.</li>
+<li><b>Read the ingredients.</b> A one-ingredient powder has nowhere to hide maltodextrin. A flavored one does.</li>
+<li><b>Ask for the certificate of analysis.</b> It reports measured values before rounding.</li></ol>
+<p>We sell a one-ingredient powder ourselves, so we wrote up <a href="https://biomixa.com/blogs/news/third-party-testing">what a third-party test report covers</a> and what it leaves out.</p>
+<p class="small">Made by BIOMIXA, Irvine, California. Drafted with AI help. General information about US labeling, not legal, nutrition or medical advice. These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease. Talk to your doctor, especially if pregnant, nursing, or allergic to dairy.</p>
+<script src="rounding.js"></script><script>
+const $=i=>document.getElementById(i);
+for(const k in LINES){const o=document.createElement('option');o.value=k;o.textContent=LINES[k].label;$('n').append(o)}
+$('n').value='sugars';
+const f=x=>String(+x.toFixed(2));
+function go(){const L=LINES[$('n').value],v=+$('v').value,s=Math.max(1,+$('s').value||1),r=range($('n').value,v);
+if(!r){$('o').textContent='That number should not appear on this line under the rounding rules. Check the label, or the line you picked.';return}
+$('o').innerHTML=`<b>${f(r[0])} to under ${f(r[1])} ${L.unit}</b> per serving<br>Whole container: ${f(r[0]*s)} to under ${f(r[1]*s)} ${L.unit}. The label math alone gives ${f(v*s)} ${L.unit}.`}
+['n','v','s'].forEach(i=>$(i).addEventListener('input',go));go();
+</script></body></html>
